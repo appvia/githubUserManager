@@ -24,16 +24,25 @@ export async function getAdminService() {
 export async function getGithubUsersFromGoogle(): Promise<Set<string>> {
   const service = await mod.getAdminService()
 
-  const userList = await service.users.list({
-    customer: 'my_customer',
-    maxResults: 250,
-    projection: 'custom',
-    query: 'isSuspended=false',
-    fields: 'users(customSchemas/Accounts/github(value),suspended,archived)',
-    customFieldMask: 'Accounts',
-  })
+  const githubAccounts = new Set<string>()
+  let pageToken: string | undefined
 
-  const githubAccounts = mod.formatUserList(userList.data.users ?? [])
+  // the directory API returns at most 500 users per page, so every page must be read; stopping early would make
+  // the users on later pages look absent from Google and get them removed from the GitHub org
+  do {
+    const userList = await service.users.list({
+      customer: 'my_customer',
+      maxResults: 500,
+      projection: 'custom',
+      query: 'isSuspended=false',
+      fields: 'nextPageToken,users(customSchemas/Accounts/github(value),suspended,archived)',
+      customFieldMask: 'Accounts',
+      pageToken,
+    })
+    for (const account of mod.formatUserList(userList.data.users ?? [])) githubAccounts.add(account)
+    pageToken = userList.data.nextPageToken ?? undefined
+  } while (pageToken)
+
   return githubAccounts
 }
 
