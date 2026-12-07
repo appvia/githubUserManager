@@ -2,5 +2,12 @@
   "extends": ["config:recommended"],
   "automerge": true,
   "platformAutomerge": true,
-  "pinDigests": true
+  "pinDigests": true,
+  "packageRules": [
+    {
+      "description": "TypeScript 7 drops the JS compiler API that typescript-eslint, ts-jest and ts-node need; remove once they support it",
+      "matchPackageNames": ["typescript"],
+      "allowedVersions": "<7"
+    }
+  ]
 }
