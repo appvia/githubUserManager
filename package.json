@@ -29,7 +29,7 @@
   "dependencies": {
     "@octokit/auth-app": "^8.2.0",
     "@octokit/rest": "^22.0.1",
-    "googleapis": "^173.0.0",
+    "googleapis": "^191.0.0",
     "ts-node": "^10.9.2",
     "typescript": "^6.0.3"
   }
