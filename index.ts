@@ -33,7 +33,13 @@ export async function run(): Promise<void> {
 
   if (usersNotInGoogle.size > 0) {
     console.log(`Users not in google: ${Array.from(usersNotInGoogle).join(', ')}`)
-    if (config.removeUsers) {
+    if (config.removeUsers && googleUsers.size === 0) {
+      // an empty result almost always means a misconfiguration (e.g. the custom attribute was renamed or the
+      // service account lost access), not that everyone has left, so removing everyone would be the wrong fix
+      const message = 'Google returned no GitHub handles, so no users were removed. Check the Google configuration.'
+      console.error(message)
+      allErrors.push({ user: '*', operation: 'remove', message })
+    } else if (config.removeUsers) {
       const result = await removeUsersFromGitHubOrg(usersNotInGoogle)
       removedUsers.push(...result.success)
       if (result.errors.length > 0) {

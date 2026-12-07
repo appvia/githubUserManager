@@ -21,6 +21,31 @@ beforeEach(() => {
   github.removeUsersFromGitHubOrg.mockResolvedValue({ success: [], errors: [] })
 })
 
+describe('google returns no users', () => {
+  beforeEach(() => {
+    // @ts-expect-error mockResolved unexpected
+    google.getGithubUsersFromGoogle.mockResolvedValue(new Set())
+    // @ts-expect-error mockResolved unexpected
+    github.getGithubUsersFromGithub.mockResolvedValue(new Set(['a', 'b']))
+    process.env.REMOVE_USERS = 'true'
+    process.env.EXIT_CODE_ON_MISMATCH = '122'
+  })
+  afterEach(() => {
+    delete process.env.REMOVE_USERS
+    delete process.env.EXIT_CODE_ON_MISMATCH
+  })
+
+  it('should not remove anyone', async () => {
+    await mod.run()
+    expect(github.removeUsersFromGitHubOrg).not.toHaveBeenCalled()
+  })
+  it('should report an error and exit with the mismatch code', async () => {
+    await mod.run()
+    expect(consoleErrorSpy).toHaveBeenCalledWith(expect.stringContaining('Google returned no GitHub handles'))
+    expect(processExitSpy).toHaveBeenCalledWith(122)
+  })
+})
+
 describe('missmatch', () => {
   beforeEach(() => {
     // @ts-expect-error mockResolved unexpected
