@@ -13,6 +13,6 @@ credentials.json
 .env.example
 wallaby.js
 .env
-.eslintrc.js
+eslint.config.js
 .prettierrc.js
 action.yml

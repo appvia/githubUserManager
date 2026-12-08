@@ -53,7 +53,23 @@ describe('google integration', () => {
     jest.spyOn(mod, 'getAdminService').mockResolvedValue(service)
 
     const result = mod.getGithubUsersFromGoogle()
-    expect(result).resolves.toMatchSnapshot()
+    return expect(result).resolves.toMatchSnapshot()
+  })
+
+  it('getGithubUsersFromGoogle reads every page of users', async () => {
+    const list = jest
+      .fn()
+      .mockResolvedValueOnce({ data: { users: [fakeUsersResponse[0]], nextPageToken: 'page2' } })
+      .mockResolvedValueOnce({ data: { users: [fakeUsersResponse[2]], nextPageToken: 'page3' } })
+      .mockResolvedValueOnce({ data: {} })
+    // @ts-expect-error mock service isn't a complete implementation, so being lazy and just doing the bare minimum
+    jest.spyOn(mod, 'getAdminService').mockResolvedValue({ users: { list } })
+
+    const result = await mod.getGithubUsersFromGoogle()
+
+    expect(result).toEqual(new Set(['chrisns', 'foo', 'bar']))
+    expect(list).toHaveBeenCalledTimes(3)
+    expect(list.mock.calls.map(([params]) => params.pageToken)).toEqual([undefined, 'page2', 'page3'])
   })
 
   it('formatUserList', () => expect(mod.formatUserList(fakeUsersResponse)).toMatchSnapshot())
