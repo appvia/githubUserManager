@@ -56,6 +56,10 @@ inputs:
     description: 'Always send Slack notification regardless of changes'
     required: false
     default: 'false'
+  image-tag:
+    description: 'Tag of ghcr.io/appvia/githubusermanager to run. Defaults to the ref this action is used at (e.g. v1.0.9)'
+    required: false
+    default: ''
 runs:
   using: "composite"
   steps:
@@ -67,6 +71,28 @@ runs:
         PASSWORD: ${{ inputs.github-token }}
     - name: Run
       run: |
+        # github.action_ref is empty inside composite action steps, so find the ref this action was used at
+        # another way: the GITHUB_ACTION_REF env var if set, else the runner's checkout path
+        # (.../_actions/<owner>/<repo>/<ref>), then map it to a tag CI pushes
+        tag="$IMAGE_TAG"
+        if [[ -z "$tag" ]]; then
+          ref="${GITHUB_ACTION_REF:-}"
+          if [[ -z "$ref" && "$GITHUB_ACTION_PATH" == */_actions/*/*/* ]]; then
+            ref="${GITHUB_ACTION_PATH#*/_actions/*/*/}"
+          fi
+          if [[ "$ref" =~ ^[0-9a-f]{40}$ ]]; then
+            tag="sha-${ref:0:7}"
+          elif [[ "$ref" == "main" ]]; then
+            tag="latest"
+          else
+            tag="$ref"
+          fi
+        fi
+        if [[ -z "$tag" ]]; then
+          echo "::error::Could not work out which image tag to use; set the image-tag input"
+          exit 1
+        fi
+        echo "Using image ghcr.io/appvia/githubusermanager:${tag}"
         docker run --rm \
         -e GOOGLE_EMAIL_ADDRESS="$GOOGLE_EMAIL_ADDRESS" \
         -e GOOGLE_CREDENTIALS="$GOOGLE_CREDENTIALS" \
@@ -82,7 +108,7 @@ runs:
         -e SLACK_NOTIFY_ON_ERROR="$SLACK_NOTIFY_ON_ERROR" \
         -e SLACK_NOTIFY_ON_CHANGE="$SLACK_NOTIFY_ON_CHANGE" \
         -e SLACK_NOTIFY_ALWAYS="$SLACK_NOTIFY_ALWAYS" \
-        ghcr.io/appvia/githubusermanager:${{ github.action_ref }}
+        "ghcr.io/appvia/githubusermanager:${tag}"
       shell: bash
       env:
         GOOGLE_EMAIL_ADDRESS: ${{ inputs.google-email-address }}
@@ -99,4 +125,5 @@ runs:
         SLACK_NOTIFY_ON_ERROR: ${{ inputs.slack-notify-on-error }}
         SLACK_NOTIFY_ON_CHANGE: ${{ inputs.slack-notify-on-change }}
         SLACK_NOTIFY_ALWAYS: ${{ inputs.slack-notify-always }}
+        IMAGE_TAG: ${{ inputs.image-tag }}
 
