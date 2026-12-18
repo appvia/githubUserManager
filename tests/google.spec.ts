@@ -56,6 +56,27 @@ describe('google integration', () => {
     expect(result).resolves.toMatchSnapshot()
   })
 
+  it('getGithubUsersFromGoogle requests the configured schema and field', async () => {
+    process.env.GOOGLE_SCHEMA_NAME = 'DevTools'
+    process.env.GOOGLE_SCHEMA_FIELD = 'gh'
+    try {
+      const list = jest.fn().mockResolvedValue({ data: { users: [] } })
+      // @ts-expect-error mock service isn't a complete implementation, so being lazy and just doing the bare minimum
+      jest.spyOn(mod, 'getAdminService').mockResolvedValue({ users: { list } })
+
+      await mod.getGithubUsersFromGoogle()
+      expect(list).toHaveBeenCalledWith(
+        expect.objectContaining({
+          fields: 'users(customSchemas/DevTools/gh(value),suspended,archived)',
+          customFieldMask: 'DevTools',
+        }),
+      )
+    } finally {
+      delete process.env.GOOGLE_SCHEMA_NAME
+      delete process.env.GOOGLE_SCHEMA_FIELD
+    }
+  })
+
   it('formatUserList', () => expect(mod.formatUserList(fakeUsersResponse)).toMatchSnapshot())
 
   it('formatUserList bad', () =>
