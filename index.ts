@@ -6,6 +6,13 @@ import { notifySlack } from './src/slack'
 export async function run(): Promise<void> {
   const googleUsers = await getGithubUsersFromGoogle()
   console.log(`Users from google: ${Array.from(googleUsers).join(', ')}`)
+  // An empty list almost always means a wrong schema/field name; syncing it would remove everyone
+  if (googleUsers.size === 0) {
+    console.error(
+      `No GitHub handles found in Google custom schema field ${config.googleSchemaName}.${config.googleSchemaField}, refusing to sync`,
+    )
+    return process.exit(1)
+  }
 
   const gitHubUsers = await getGithubUsersFromGithub()
   console.log(`Users from github: ${Array.from(gitHubUsers).join(', ')}`)

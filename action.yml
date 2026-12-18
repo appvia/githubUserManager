@@ -11,6 +11,14 @@ inputs:
   google-credentials:
     description: 'Base64d json as downloaded from the google service account creation step'
     required: true
+  google-schema-name:
+    description: 'Google Workspace custom schema (category) holding the GitHub handle'
+    required: false
+    default: 'Accounts'
+  google-schema-field:
+    description: 'Field within the custom schema holding the GitHub handle'
+    required: false
+    default: 'github'
   add-users:
     description: 'Set to TRUE to add users to the github organisation'
     required: true
@@ -96,6 +104,8 @@ runs:
         docker run --rm \
         -e GOOGLE_EMAIL_ADDRESS="$GOOGLE_EMAIL_ADDRESS" \
         -e GOOGLE_CREDENTIALS="$GOOGLE_CREDENTIALS" \
+        -e GOOGLE_SCHEMA_NAME="$GOOGLE_SCHEMA_NAME" \
+        -e GOOGLE_SCHEMA_FIELD="$GOOGLE_SCHEMA_FIELD" \
         -e ADD_USERS="$ADD_USERS" \
         -e REMOVE_USERS="$REMOVE_USERS" \
         -e EXIT_CODE_ON_MISMATCH="$EXIT_CODE_ON_MISMATCH" \
@@ -113,6 +123,8 @@ runs:
       env:
         GOOGLE_EMAIL_ADDRESS: ${{ inputs.google-email-address }}
         GOOGLE_CREDENTIALS: ${{ inputs.google-credentials }}
+        GOOGLE_SCHEMA_NAME: ${{ inputs.google-schema-name }}
+        GOOGLE_SCHEMA_FIELD: ${{ inputs.google-schema-field }}
         ADD_USERS: ${{ inputs.add-users }}
         REMOVE_USERS: ${{ inputs.remove-users }}
         EXIT_CODE_ON_MISMATCH: ${{ inputs.exit-code-on-missmatch }}

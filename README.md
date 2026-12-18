@@ -27,6 +27,8 @@ Right now this only handles the organization membership, it **does not** touch t
          - visibility: `Visible to the organisation`
          - no. of values: `multi-value`
 
+       Already have a category/field you'd rather use? Set `GOOGLE_SCHEMA_NAME` / `GOOGLE_SCHEMA_FIELD` (action inputs `google-schema-name` / `google-schema-field`).
+
 1.  [Add values to custom attributes for the users](https://support.google.com/a/answer/6208725?hl=en#add_value)
 
     1.  Go to https://admin.google.com/ac/users
@@ -134,15 +136,17 @@ updates:
 
 ### Setup environment variables
 
-| Environment Variable     | Description                                                                                                                     | Example           | Default |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------- | ----------------- | ------- |
-| `GOOGLE_EMAIL_ADDRESS`   | Email address to assume to, needs to be an workspace admin                                                                      | `foo@example.com` | `null`  |
-| `GOOGLE_CREDENTIALS`     | Base64'd json as downloaded from the google service account creation step                                                       | `Zm9vCg==`        | `null`  |
-| `ADD_USERS`              | Set to TRUE to add users to the github organisation                                                                             | `TRUE`            | `false` |
-| `REMOVE_USERS`           | Set to TRUE to remove users from the github organisation                                                                        | `TRUE`            | `false` |
-| `EXIT_CODE_ON_MISMATCH`  | Exit code to use when there's a mismatch, useful when combined with `ADD_USERS` and `REMOVE_USERS` to be used in a dry-run mode | `1`               | `0`     |
-| `GITHUB_ORG`             | GitHub Organization                                                                                                             | `chrisnstest`     | `null`  |
-| `GITHUB_APP_ID`          | GitHub App ID                                                                                                                   | `106341`          | `null`  |
-| `GITHUB_INSTALLATION_ID` | Github App Installation ID                                                                                                      | `15627551`        | `null`  |
-| `GITHUB_PRIVATE_KEY`     | Base64'd private key as downloaded from github application registration step                                                    | `Zm9vCg==`        | `null`  |
-| `IGNORED_USERS`          | Comma separated list of user ids to totally ignore always, useful for owners of an org you don't want accidentally removed      | `owner1,owner2`   | `null`  |
+| Environment Variable     | Description                                                                                                                     | Example           | Default    |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------- | ----------------- | ---------- |
+| `GOOGLE_EMAIL_ADDRESS`   | Email address to assume to, needs to be an workspace admin                                                                      | `foo@example.com` | `null`     |
+| `GOOGLE_CREDENTIALS`     | Base64'd json as downloaded from the google service account creation step                                                       | `Zm9vCg==`        | `null`     |
+| `GOOGLE_SCHEMA_NAME`     | Google Workspace custom schema (category) holding the GitHub handle                                                             | `DevTools`        | `Accounts` |
+| `GOOGLE_SCHEMA_FIELD`    | Field within the custom schema holding the GitHub handle                                                                        | `github_username` | `github`   |
+| `ADD_USERS`              | Set to TRUE to add users to the github organisation                                                                             | `TRUE`            | `false`    |
+| `REMOVE_USERS`           | Set to TRUE to remove users from the github organisation                                                                        | `TRUE`            | `false`    |
+| `EXIT_CODE_ON_MISMATCH`  | Exit code to use when there's a mismatch, useful when combined with `ADD_USERS` and `REMOVE_USERS` to be used in a dry-run mode | `1`               | `0`        |
+| `GITHUB_ORG`             | GitHub Organization                                                                                                             | `chrisnstest`     | `null`     |
+| `GITHUB_APP_ID`          | GitHub App ID                                                                                                                   | `106341`          | `null`     |
+| `GITHUB_INSTALLATION_ID` | Github App Installation ID                                                                                                      | `15627551`        | `null`     |
+| `GITHUB_PRIVATE_KEY`     | Base64'd private key as downloaded from github application registration step                                                    | `Zm9vCg==`        | `null`     |
+| `IGNORED_USERS`          | Comma separated list of user ids to totally ignore always, useful for owners of an org you don't want accidentally removed      | `owner1,owner2`   | `null`     |

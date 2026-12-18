@@ -56,6 +56,27 @@ describe('google integration', () => {
     expect(result).resolves.toMatchSnapshot()
   })
 
+  it('getGithubUsersFromGoogle requests the configured schema and field', async () => {
+    process.env.GOOGLE_SCHEMA_NAME = 'DevTools'
+    process.env.GOOGLE_SCHEMA_FIELD = 'gh'
+    try {
+      const list = jest.fn().mockResolvedValue({ data: { users: [] } })
+      // @ts-expect-error mock service isn't a complete implementation, so being lazy and just doing the bare minimum
+      jest.spyOn(mod, 'getAdminService').mockResolvedValue({ users: { list } })
+
+      await mod.getGithubUsersFromGoogle()
+      expect(list).toHaveBeenCalledWith(
+        expect.objectContaining({
+          fields: 'users(customSchemas/DevTools/gh(value),suspended,archived)',
+          customFieldMask: 'DevTools',
+        }),
+      )
+    } finally {
+      delete process.env.GOOGLE_SCHEMA_NAME
+      delete process.env.GOOGLE_SCHEMA_FIELD
+    }
+  })
+
   it('formatUserList', () => expect(mod.formatUserList(fakeUsersResponse)).toMatchSnapshot())
 
   it('formatUserList bad', () =>
@@ -82,6 +103,21 @@ describe('google integration', () => {
     ]
     const result = mod.formatUserList(users)
     expect(result).toEqual(new Set(['active']))
+  })
+
+  it('formatUserList reads a configurable schema and field', () => {
+    process.env.GOOGLE_SCHEMA_NAME = 'DevTools'
+    process.env.GOOGLE_SCHEMA_FIELD = 'gh'
+    try {
+      const users = [
+        { customSchemas: { DevTools: { gh: [{ value: 'custom' }] } }, suspended: false, archived: false },
+        { customSchemas: { Accounts: { github: [{ value: 'default' }] } }, suspended: false, archived: false },
+      ]
+      expect(mod.formatUserList(users)).toEqual(new Set(['custom']))
+    } finally {
+      delete process.env.GOOGLE_SCHEMA_NAME
+      delete process.env.GOOGLE_SCHEMA_FIELD
+    }
   })
 
   it('formatUserList trims leading and trailing whitespace from handles', () => {

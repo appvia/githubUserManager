@@ -152,3 +152,25 @@ describe('error handling', () => {
     expect(consoleErrorSpy).toHaveBeenCalledWith('[ADD] d: org full')
   })
 })
+
+describe('no users from google', () => {
+  beforeEach(() => {
+    // @ts-expect-error mockResolved unexpected
+    google.getGithubUsersFromGoogle.mockResolvedValue(new Set())
+    // @ts-expect-error mockResolved unexpected
+    github.getGithubUsersFromGithub.mockResolvedValue(new Set(['a', 'b']))
+    process.env.ADD_USERS = 'true'
+    process.env.REMOVE_USERS = 'true'
+  })
+  afterEach(() => {
+    delete process.env.ADD_USERS
+    delete process.env.REMOVE_USERS
+  })
+  it('should exit with 1 without touching the org', async () => {
+    await mod.run()
+    expect(processExitSpy).toHaveBeenCalledWith(1)
+    expect(github.getGithubUsersFromGithub).not.toHaveBeenCalled()
+    expect(github.removeUsersFromGitHubOrg).not.toHaveBeenCalled()
+    expect(github.addUsersToGitHubOrg).not.toHaveBeenCalled()
+  })
+})
