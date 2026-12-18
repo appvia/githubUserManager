@@ -84,6 +84,21 @@ describe('google integration', () => {
     expect(result).toEqual(new Set(['active']))
   })
 
+  it('formatUserList reads a configurable schema and field', () => {
+    process.env.GOOGLE_SCHEMA_NAME = 'DevTools'
+    process.env.GOOGLE_SCHEMA_FIELD = 'gh'
+    try {
+      const users = [
+        { customSchemas: { DevTools: { gh: [{ value: 'custom' }] } }, suspended: false, archived: false },
+        { customSchemas: { Accounts: { github: [{ value: 'default' }] } }, suspended: false, archived: false },
+      ]
+      expect(mod.formatUserList(users)).toEqual(new Set(['custom']))
+    } finally {
+      delete process.env.GOOGLE_SCHEMA_NAME
+      delete process.env.GOOGLE_SCHEMA_FIELD
+    }
+  })
+
   it('formatUserList trims leading and trailing whitespace from handles', () => {
     const users = [
       { customSchemas: { Accounts: { github: [{ value: ' chrisns' }] } }, suspended: false, archived: false },

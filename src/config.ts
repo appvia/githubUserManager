@@ -33,6 +33,13 @@ export const config = {
   get googleEmailAddress(): string {
     return process.env.GOOGLE_EMAIL_ADDRESS ?? ''
   },
+  // || not ??: GitHub Actions passes unset inputs as ''
+  get googleSchemaName(): string {
+    return process.env.GOOGLE_SCHEMA_NAME || 'Accounts'
+  },
+  get googleSchemaField(): string {
+    return process.env.GOOGLE_SCHEMA_FIELD || 'github'
+  },
   get slackWebhookUrl(): string | undefined {
     return process.env.SLACK_WEBHOOK_URL
   },

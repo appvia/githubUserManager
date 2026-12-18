@@ -29,8 +29,8 @@ export async function getGithubUsersFromGoogle(): Promise<Set<string>> {
     maxResults: 250,
     projection: 'custom',
     query: 'isSuspended=false',
-    fields: 'users(customSchemas/Accounts/github(value),suspended,archived)',
-    customFieldMask: 'Accounts',
+    fields: `users(customSchemas/${config.googleSchemaName}/${config.googleSchemaField}(value),suspended,archived)`,
+    customFieldMask: config.googleSchemaName,
   })
 
   const githubAccounts = mod.formatUserList(userList.data.users ?? [])
@@ -40,19 +40,18 @@ export async function getGithubUsersFromGoogle(): Promise<Set<string>> {
 interface GoogleDirectoryUser {
   suspended?: boolean | null
   archived?: boolean | null
-  customSchemas?: {
-    Accounts?: {
-      github?: { value?: string | null }[]
-    }
-  } | null
+  customSchemas?: Record<string, object | undefined> | null // googleapis types each schema as {}
 }
 
+type SchemaFields = Record<string, { value?: string | null }[] | undefined>
+
 export function formatUserList(users: GoogleDirectoryUser[]): Set<string> {
+  const { googleSchemaName: schema, googleSchemaField: field } = config
   return new Set(
     users
       .filter((user) => !user.suspended && !user.archived)
-      .map((user) => user.customSchemas?.Accounts?.github?.map((account) => account.value?.trim().toLowerCase()))
-      .flat()
+      .flatMap((user) => (user.customSchemas?.[schema] as SchemaFields | undefined)?.[field] ?? [])
+      .map((account) => account.value?.trim().toLowerCase())
       .filter((login): login is string => Boolean(login)),
   )
 }
